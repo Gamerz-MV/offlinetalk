@@ -17,6 +17,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zip unzip autoconf automake libtool libtool-bin pkg-config zlib1g-dev libncurses5-dev cmake libffi-dev libssl-dev
           pip install buildozer cython setuptools
+      - name: Prepare Android SDK
+        run: |
+          sudo mkdir -p $ANDROID_HOME/tools/bin
+          sudo ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager $ANDROID_HOME/tools/bin/sdkmanager
+          yes | $ANDROID_HOME/tools/bin/sdkmanager "platforms;android-33" "build-tools;34.0.0" || true
+          sed -i "/^\[app\]/a android.sdk_path = $ANDROID_HOME\nandroid.skip_update = True\nandroid.api = 33" buildozer.spec
       - name: Build
         run: buildozer android debug
       - uses: actions/upload-artifact@v4
